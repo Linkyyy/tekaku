@@ -2,11 +2,19 @@
 
 一个简洁、离线优先的 Markdown 编辑器，提供 Windows 桌面版和 Android 手机版。Typora 风格的安静界面，Notion 风格的内容块输入，在同一区域编辑与呈现。
 
-[下载 Windows 0.12.1](https://github.com/Linkyyy/tekaku/raw/refs/heads/downloads/windows-v0.12.1/Tekaku-0.12.1-windows-x64.zip) · [下载 Android 0.2.0 APK](https://github.com/Linkyyy/tekaku/raw/refs/heads/downloads/android-v0.2.0/Tekaku-0.2.0-android.apk) · [官网源码](https://github.com/Linkyyy/tekaku/tree/gh-pages)
+[下载 Windows 0.13.0](https://github.com/Linkyyy/tekaku/raw/refs/heads/downloads/windows-v0.13.0/Tekaku-0.13.0-windows-x64.zip) · [下载 Android 0.2.0 APK](https://github.com/Linkyyy/tekaku/raw/refs/heads/downloads/android-v0.2.0/Tekaku-0.2.0-android.apk) · [官网](https://tekaku-website.vercel.app/)
 
-> **安全核查未结束。** 此前“检测到病毒”的报告仍缺少威胁名称及涉事版本。0.12.1 修复大纲跳转，EXE 仍未签名。若被拦截，请保留防护，不要加白名单。[核查记录](docs/SECURITY-ALERT-0.10.md)。
+> **安全核查未结束。** 此前“检测到病毒”的报告仍缺少威胁名称及涉事版本。EXE 仍未签名。若被拦截，请保留防护，不要加白名单。[核查记录](docs/SECURITY-ALERT-0.10.md)。
 
 ![编辑器](docs/editor.png)
+
+## Windows 0.13.0 多光标、标题编辑与行号
+
+- 在标题正文开头按 Backspace 取消标题格式，在标题中输入 `#` 会保留字符。
+- 富文本中 Alt+单击添加或移除光标，Ctrl+Alt+↑/↓ 向上或下添加光标，Ctrl+D 追加匹配项。可以同时编辑多处，按 Esc 退出。
+- 「设置 → 编辑器 → 显示行号」适用于富文本和 Markdown 源码视图。
+
+[更新说明](docs/RELEASE-NOTES-0.13.0.md) · [便携包与校验值](https://github.com/Linkyyy/tekaku/tree/downloads/windows-v0.13.0)
 
 ## Windows 0.12.1 大纲跳转
 
