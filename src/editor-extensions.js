@@ -1,3 +1,5 @@
+import Heading from '@tiptap/extension-heading';
+import Paragraph from '@tiptap/extension-paragraph';
 import Image from '@tiptap/extension-image';
 import { TableKit } from '@tiptap/extension-table';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
@@ -8,6 +10,42 @@ import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { closeHistory } from '@tiptap/pm/history';
+import { multipleCursors } from './multiple-cursors';
+import { LineNumbers } from './line-numbers';
+
+const LiteralHeadingText = Paragraph.extend({
+  renderMarkdown(node, helpers, context) {
+    return this.parent(node, helpers, context).replace(/^( {0,3})(#{1,6})(?=[ \t]|$)/gm, '$1\\$2');
+  },
+});
+
+const EditableHeading = Heading.extend({
+  priority: 110,
+  renderMarkdown(node, helpers, context) {
+    return this.parent(node, helpers, context).replace(/([ \t])(#+)([ \t]*)$/, '$1\\$2$3');
+  },
+  addInputRules() {
+    return this.parent().map(rule => {
+      const handle = rule.handler;
+      rule.handler = props => props.state.doc.resolve(props.range.from).parent.type === this.type
+        ? null : handle(props);
+      return rule;
+    });
+  },
+  addKeyboardShortcuts() {
+    return {
+      ...this.parent(),
+      Backspace: () => {
+        const { empty, $from } = this.editor.state.selection;
+        return empty && $from.parentOffset === 0 && $from.parent.type === this.type &&
+          this.editor.chain().command(({ tr }) => {
+            closeHistory(tr);
+            return true;
+          }).setParagraph().run();
+      },
+    };
+  },
+});
 
 const RichCodeBlock = CodeBlockLowlight.extend({
   renderMarkdown(node) {
@@ -137,3 +175,4 @@ const ListIndent = Extension.create({
   },
 });
 export const extraExtensions = [RichImage, TableKit.configure({ table: { resizable: true, allowTableNodeSelection: true } }), RichCodeBlock, Highlight, Search, ListIndent];
+export const desktopEditorExtensions = [EditableHeading, LiteralHeadingText, LineNumbers, multipleCursors(documentMatches)];

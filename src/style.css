@@ -442,3 +442,28 @@ body[data-theme="slate"] { --paper:#f3f6fa; --bg:#f3f6fa; --side:#e7edf4; --bord
 .is-reading .column-resize-handle { display:none; }
 .is-reading .tiptap input[type=checkbox] { cursor:default; }
 @media print { .mode-toggle {display:none!important;} }
+
+/* Numbers follow explicit line breaks, including wrapped paragraphs and source lines. */
+.show-line-numbers { --line-number-width: 3.5rem; }
+.show-line-numbers .paper { width:calc(100% - var(--page-inset) * 2 - var(--line-number-width)); margin-inline-start:max(calc(var(--page-inset) + var(--line-number-width)), calc((100% - var(--content-width) + var(--line-number-width)) / 2)); }
+.numbered-textblock { position:relative; }
+.line-number { position:absolute; inset-inline-start:calc(-1 * var(--line-number-width)); width:var(--line-number-width); padding-inline-end:.65rem; text-align:end; color:var(--muted); user-select:none; pointer-events:none; }
+.line-number::before { content:attr(data-line); font: .72rem Consolas, monospace; letter-spacing:normal; }
+.tiptap pre.numbered-textblock, .tiptap :is(td,th) .numbered-textblock { padding-inline-start:var(--line-number-width); }
+.tiptap pre.numbered-textblock .line-number, .tiptap :is(td,th) .line-number { inset-inline-start:0; }
+.is-source .page-scroll { position:relative; }
+#source-editor, #source-line-numbers > div {
+  --source-inset: max(var(--page-inset), calc((100% - var(--content-width)) / 2));
+  padding-inline:var(--source-inset);
+}
+.show-line-numbers #source-editor, #source-line-numbers > div { padding-inline-start:calc(var(--source-inset) + var(--line-number-width)); }
+#source-line-numbers { position:absolute; inset:0; overflow:hidden; pointer-events:none; user-select:none; }
+#source-line-numbers > div { padding-block-start:var(--page-top); font-family:Consolas,monospace; font-size:var(--editor-font-size); line-height:var(--editor-line-height); white-space:pre-wrap; overflow-wrap:break-word; color:transparent; }
+#source-line-numbers > div > div { position:relative; }
+.secondary-caret { display:inline-block; position:relative; width:0; height:0; pointer-events:none; }
+.secondary-caret::before { content:''; position:absolute; left:0; bottom:-.16em; height:1.12em; border-inline-start:2px solid var(--accent); }
+.secondary-selection { background:color-mix(in srgb, var(--accent) 28%, transparent); }
+@media print {
+  .line-number, #source-line-numbers, .secondary-caret { display:none; }
+  .show-line-numbers .paper { width:100%; margin:0; }
+}

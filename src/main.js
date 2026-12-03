@@ -7,7 +7,7 @@ import TaskItem from '@tiptap/extension-task-item';
 import { Markdown } from '@tiptap/markdown';
 import { version } from '../package.json';
 import './style.css';
-import { extraExtensions, resetImageCache } from './editor-extensions';
+import { desktopEditorExtensions, extraExtensions, resetImageCache } from './editor-extensions';
 import { installFeatures } from './features';
 import storage from './storage.js';
 import { installWindowFiles } from './window-files';
@@ -15,6 +15,8 @@ import { shortcutGuide } from './shortcuts';
 import { icon } from './icons';
 import { installDocumentScroll } from './document-scroll';
 import { installExternalFiles } from './external-files';
+import { installSourceLineNumbers, syncRichLineNumbers } from './line-numbers';
+import { hasMultipleCursors } from './multiple-cursors';
 await storage.ready;
 
 const blankDocument = { type: 'doc', content: [{ type: 'heading', attrs: { level: 1 } }, { type: 'paragraph' }] };
@@ -25,11 +27,12 @@ const themes = [
   { id: 'sage', name: '青苔', detail: '清新 · 护眼' },
   { id: 'night', name: '深夜', detail: '沉静 · 深色' },
 ];
-let settings = { theme: 'slate', startupFullscreen: true, startupSidebarCollapsed: true, showToolbar: false, showStatusbar: false, showOutline: true, panelAnimations: true, font: 'system', fontSize: 16, lineHeight: 1.9, contentWidth: 780 };
+const defaultSettings = { theme: 'slate', startupFullscreen: true, startupSidebarCollapsed: true, showToolbar: false, showStatusbar: false, showOutline: true, panelAnimations: true, font: 'system', fontSize: 16, lineHeight: 1.9, contentWidth: 780, showLineNumbers: false };
+let settings = { ...defaultSettings };
 try {
   const saved = JSON.parse(storage.getItem('tekaku-settings') || 'null');
   if (themes.some(theme => theme.id === saved?.theme)) settings.theme = saved.theme;
-  for (const key of ['startupFullscreen', 'startupSidebarCollapsed', 'showToolbar', 'showStatusbar', 'showOutline', 'panelAnimations']) if (typeof saved?.[key] === 'boolean') settings[key] = saved[key];
+  for (const key of ['startupFullscreen', 'startupSidebarCollapsed', 'showToolbar', 'showStatusbar', 'showOutline', 'panelAnimations', 'showLineNumbers']) if (typeof saved?.[key] === 'boolean') settings[key] = saved[key];
   if (['system', 'serif', 'mono'].includes(saved?.font)) settings.font = saved.font;
   for (const [key, min, max] of [['fontSize', 14, 24], ['lineHeight', 1.5, 2.4], ['contentWidth', 600, 1100]]) if (Number.isFinite(saved?.[key])) settings[key] = Math.min(max, Math.max(min, saved[key]));
 } catch { /* Use default settings if settings cannot be read. */ }
@@ -87,7 +90,7 @@ document.querySelector('#app').innerHTML = `
 
 <main>
   <div class="toolbar"><div class="toolbar-group"><button data-action="paragraph" title="正文">${icon('paragraph')}</button><span class="toolbar-divider"></span><button data-action="bold" title="粗体 (Ctrl/Cmd+B)">${icon('bold')}</button><button data-action="italic" title="斜体">${icon('italic')}</button><button data-action="strike" title="删除线">${icon('strike')}</button><button data-action="code" title="行内代码">${icon('code')}</button><span class="toolbar-divider"></span><button data-action="heading" title="二级标题">${icon('heading')}</button><button data-action="bulletList" title="无序列表">${icon('bulletList')}</button><button data-action="taskList" title="待办清单">${icon('taskList')}</button><button data-action="blockquote" title="引用">${icon('quote')}</button><button data-action="undo" title="撤销">${icon('undo')}</button><button data-action="redo" title="重做">${icon('redo')}</button></div></div>
-  <div class="workbench"><div class="editor-surface"><div class="sidebar-toggle-dock floating-controls"><button id="expand" aria-label="切换侧栏" title="切换侧栏" aria-controls="sidebar">${icon('panel')}</button></div>  <div class="corner-tools floating-controls"><button id="toggle-editing" class="mode-toggle" aria-label="进入编辑模式" aria-pressed="false">${icon('edit')}<span>编辑</span></button><button id="toggle-outline" aria-label="切换大纲" title="显示或隐藏大纲" aria-expanded="true">${icon('outline')}</button><button id="source" aria-label="切换 Markdown 源码" title="切换源码（Ctrl+Shift+M）" aria-pressed="false">${icon('code', 'data-view-icon="source"')}${icon('preview', 'data-view-icon="preview" hidden')}</button></div><section id="document-view" class="page-scroll" role="tabpanel"><div class="paper"><div id="editor"></div></div><textarea id="source-editor" spellcheck="false" aria-label="Markdown 源码" hidden></textarea></section></div><div class="outline-rail"><aside id="outline-panel" class="outline-panel" aria-label="文档大纲"><div class="outline-heading"><h2>大纲</h2></div><nav id="outline" aria-label="标题导航"></nav></aside></div><div id="document-scrollbar" tabindex="0" aria-label="文档滚动条" aria-controls="editor"><div></div></div></div>
+  <div class="workbench"><div class="editor-surface"><div class="sidebar-toggle-dock floating-controls"><button id="expand" aria-label="切换侧栏" title="切换侧栏" aria-controls="sidebar">${icon('panel')}</button></div>  <div class="corner-tools floating-controls"><button id="toggle-editing" class="mode-toggle" aria-label="进入编辑模式" aria-pressed="false">${icon('edit')}<span>编辑</span></button><button id="toggle-outline" aria-label="切换大纲" title="显示或隐藏大纲" aria-expanded="true">${icon('outline')}</button><button id="source" aria-label="切换 Markdown 源码" title="切换源码（Ctrl+Shift+M）" aria-pressed="false">${icon('code', 'data-view-icon="source"')}${icon('preview', 'data-view-icon="preview" hidden')}</button></div><section id="document-view" class="page-scroll" role="tabpanel"><div class="paper"><div id="editor"></div></div><textarea id="source-editor" spellcheck="false" aria-label="Markdown 源码" hidden></textarea><div id="source-line-numbers" aria-hidden="true" hidden><div></div></div></section></div><div class="outline-rail"><aside id="outline-panel" class="outline-panel" aria-label="文档大纲"><div class="outline-heading"><h2>大纲</h2></div><nav id="outline" aria-label="标题导航"></nav></aside></div><div id="document-scrollbar" tabindex="0" aria-label="文档滚动条" aria-controls="editor"><div></div></div></div>
 
   <footer><div><span class="local-dot"></span><span id="status">所有内容仅保存在本地</span></div><div><span id="word-count"></span><span>UTF-8</span><span>Markdown</span></div></footer>
 </main>
@@ -106,6 +109,7 @@ ${shortcutGuide()}
     <label class="setting-row"><span>显示格式工具栏</span><span class="switch"><input id="show-toolbar" type="checkbox"><span></span></span></label>
     <label class="setting-row"><span>面板展开动画 <small>侧栏与大纲滑入、滑出</small></span><span class="switch"><input id="panel-animations" type="checkbox"><span></span></span></label>
     <label class="setting-row"><span>显示右侧大纲</span><span class="switch"><input id="show-outline" type="checkbox"><span></span></span></label>
+    <label class="setting-row"><span>显示行号</span><span class="switch"><input id="show-line-numbers" type="checkbox"><span></span></span></label>
     <label class="setting-row"><span>显示字数与状态栏</span><span class="switch"><input id="show-statusbar" type="checkbox"><span></span></span></label>
   </section>
   <section class="settings-section"><h3>启动</h3>
@@ -120,6 +124,8 @@ ${shortcutGuide()}
 <input id="file-input" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden>`;
 const $ = (selector) => document.querySelector(selector);
 function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3000); }
+const syncSourceLineNumbers = installSourceLineNumbers($('#source-editor'), $('#source-line-numbers'));
+
 function markdown() { return sourceMode ? $('#source-editor').value : editor.getMarkdown(); }
 function snapshotTab() {
   Object.assign(activeTab, { name: fileName, path: filePath, dirty, content: markdown(), state: editor.state,
@@ -175,6 +181,7 @@ function switchTab(tab) {
     syncViewMode();
     $('.page-scroll').scrollTop = previewScroll; $('#source-editor').scrollTop = sourceScroll;
     if (tab.sourceSelection) $('#source-editor').setSelectionRange(...tab.sourceSelection);
+    syncRichLineNumbers(editor, settings.showLineNumbers);
     features?.onLoad();
   } finally { switchingTab = false; }
   updateState(); revealTab(); persist();
@@ -249,7 +256,7 @@ const commands = [
 const editor = new Editor({
   element: $('#editor'),
   editable: activeTab.editing,
-  extensions: [StarterKit.configure({ codeBlock: false, link: { openOnClick: false }, undoRedo: { depth: 40 } }), documentPlaceholder('开始写点什么，或输入 / 添加内容…'), TaskList, TaskItem.configure({ nested: true }), ...extraExtensions, Markdown],
+  extensions: [StarterKit.configure({ codeBlock: false, heading: false, paragraph: false, link: { openOnClick: false }, undoRedo: { depth: 40 } }), documentPlaceholder('开始写点什么，或输入 / 添加内容…'), TaskList, TaskItem.configure({ nested: true }), ...extraExtensions, ...desktopEditorExtensions, Markdown],
   content: activeTab.content ?? blankDocument, contentType: activeTab.content === null ? 'json' : 'markdown',
   editorProps: {
     attributes: { 'aria-label': '文档编辑器', spellcheck: 'false' },
@@ -265,6 +272,9 @@ const editor = new Editor({
       return false;
     },
   },
+  onTransaction({ editor }) {
+    if (activeSlash && hasMultipleCursors(editor.state)) closeSlash();
+  },
   onUpdate() { updateState(true); updateSlash(); features?.onUpdate(); },
   onSelectionUpdate() { updateState(); updateSlash(); },
 });
@@ -275,7 +285,7 @@ function renderSlash() {
   $('#slash-items').querySelector('.chosen')?.scrollIntoView({ block: 'nearest' });
 }
 function updateSlash() {
-  if (!editor.isEditable) {closeSlash();return;}
+  if (!editor.isEditable || hasMultipleCursors(editor.state)) {closeSlash();return;}
   const { $from, empty } = editor.state.selection;
   if (!empty || $from.parent.textContent !== '/' || !$from.parent.isTextblock) { closeSlash(); return; }
   if (!activeSlash) slashIndex = 0;
@@ -318,6 +328,7 @@ function toggleEditing() {
 $('#toggle-editing').onclick = toggleEditing;
 function syncViewMode() {
   document.body.classList.toggle('is-source', sourceMode);
+  syncSourceLineNumbers(settings.showLineNumbers && sourceMode);
   $('#source').classList.toggle('active', sourceMode);
   $('#source').setAttribute('aria-pressed', String(sourceMode));
   $('#source').setAttribute('aria-label', sourceMode ? '查看预览' : '查看 Markdown 源码');
@@ -511,6 +522,10 @@ function syncSettings() {
   $('#startup-sidebar').checked = settings.startupSidebarCollapsed;
   $('#show-toolbar').checked = settings.showToolbar;
   $('#show-statusbar').checked = settings.showStatusbar;
+  $('#show-line-numbers').checked = settings.showLineNumbers;
+  document.body.classList.toggle('show-line-numbers', settings.showLineNumbers);
+  syncRichLineNumbers(editor, settings.showLineNumbers);
+  syncSourceLineNumbers(settings.showLineNumbers && sourceMode);
   $('#show-outline').checked = settings.showOutline;
   $('#setting-font').value = settings.font;
   $('#setting-font-size').value = settings.fontSize;
@@ -545,10 +560,10 @@ $('#settings-dialog').addEventListener('click', event => { if (event.target === 
 document.querySelectorAll('[data-theme-choice]').forEach(button => button.onclick = () => {
   settings.theme = button.dataset.themeChoice; syncSettings(); saveSettings();
 });
-for (const [id, key] of [['startup-fullscreen', 'startupFullscreen'], ['startup-sidebar', 'startupSidebarCollapsed'], ['show-toolbar', 'showToolbar'], ['show-statusbar', 'showStatusbar'], ['show-outline', 'showOutline'], ['panel-animations', 'panelAnimations']]) $(`#${id}`).onchange = event => { settings[key] = event.target.checked; syncSettings(); saveSettings(); };
+for (const [id, key] of [['startup-fullscreen', 'startupFullscreen'], ['startup-sidebar', 'startupSidebarCollapsed'], ['show-toolbar', 'showToolbar'], ['show-statusbar', 'showStatusbar'], ['show-outline', 'showOutline'], ['panel-animations', 'panelAnimations'], ['show-line-numbers', 'showLineNumbers']]) $(`#${id}`).onchange = event => { settings[key] = event.target.checked; syncSettings(); saveSettings(); };
 $('#setting-font').onchange = event => { settings.font = event.target.value; syncSettings(); saveSettings(); };
 for (const [id, key] of [['setting-font-size', 'fontSize'], ['setting-line-height', 'lineHeight'], ['setting-content-width', 'contentWidth']]) $(`#${id}`).oninput = event => { settings[key] = Number(event.target.value); syncSettings(); saveSettings(); };
-$('#reset-settings').onclick = () => { settings = { theme: 'slate', startupFullscreen: true, startupSidebarCollapsed: true, showToolbar: false, showStatusbar: false, showOutline: true, panelAnimations: true, font: 'system', fontSize: 16, lineHeight: 1.9, contentWidth: 780 }; syncSettings(); saveSettings(); };
+$('#reset-settings').onclick = () => { settings = { ...defaultSettings }; syncSettings(); saveSettings(); };
 
 syncSettings();
 let nativeFullscreen = Boolean(window.desktop?.window);
