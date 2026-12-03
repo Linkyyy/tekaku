@@ -1,0 +1,32 @@
+File: /var/lib/clamav/daily.cvd
+Build time: 25 Oct 2026 06:24 +0000
+Version: 28164
+Signatures: 355788
+Functionality level: 90
+Builder: svc.clamav-publisher
+MD5: c80bc7dd272862181af0181b0f0f4423
+Digital signature: AvT9Ii8ZHAeWXyfQKxr01AB567vsNRkjdOCMOox9e2NAj79xv5R+LgIiZSznm7yDUJtbOf7cr0dQTSCpDkH22Xko7Y4tF4yCL9vWEjXW+V1a2A7YCfsCsx3WzXspV7WXCKEry2dwHI7L/PImovHAsM3QGwxxsdZz+zVGhiAEpoc
+LibClamAV Warning: **************************************************
+LibClamAV Warning: ***  The virus database is older than 7 days!  ***
+LibClamAV Warning: ***   Please update it as soon as possible.    ***
+LibClamAV Warning: **************************************************
+Verification OK.
+LibClamAV Warning: **************************************************
+LibClamAV Warning: ***  The virus database is older than 7 days!  ***
+LibClamAV Warning: ***   Please update it as soon as possible.    ***
+LibClamAV Warning: **************************************************
+Tekaku/Tekaku.exe: OK
+Tekaku/WebView2Loader.dll: OK
+Tekaku-0.13.0-windows-x64.zip: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628192
+Engine version: 1.5.4
+Scanned directories: 0
+Scanned files: 3
+Infected files: 0
+Data scanned: 6.85 MiB
+Data read: 6.29 MiB (ratio 1.09:1)
+Time: 22.639 sec (0 m 22 s)
+Start Date: 2026:12:03 06:50:52
+End Date:   2026:12:03 06:51:15

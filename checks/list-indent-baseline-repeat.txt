@@ -1,0 +1,43 @@
+
+Running 12 tests using 1 worker
+
+  ✓   1 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.6s)
+  ✓   2 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.2s)
+  ✓   3 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.2s)
+  ✓   4 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.3s)
+  ✓   5 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.2s)
+  ✓   6 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.1s)
+  ✘   7 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (6.1s)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items ─
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.tiptap ul ul li')
+    Expected: "second"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.tiptap ul ul li') with timeout 5000ms
+      - waiting for locator('.tiptap ul ul li')
+
+
+      73 |   await open(page,'- first\n- second\n- third');
+      74 |   await page.locator('.tiptap li p').filter({hasText:'second'}).click();await page.keyboard.press('Tab');
+    > 75 |   await expect(page.locator('.tiptap ul ul li')).toHaveText('second');
+         |                                                  ^
+      76 |   await page.keyboard.press('Shift+Tab');await expect(page.locator('.tiptap ul ul')).toHaveCount(0);
+      77 |   await expect(page.locator('.tiptap li')).toHaveCount(3);
+      78 | });
+        at /workspace/scratch/tekaku-v0.13.0-baseline/tests/markdown-code.spec.js:75:50
+
+    Error Context: ../../../tmp/tekaku-0.13.0-list-baseline-repeat/markdown-code-Tab-and-Shif-198b5-esting-without-losing-items-repeat6/error-context.md
+
+  1 failed
+    tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items ──
+  5 did not run
+  6 passed (25.6s)
+  1 error was not a part of any test, see above for details

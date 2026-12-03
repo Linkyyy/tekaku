@@ -1,0 +1,36 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.3s)
+  ✘  2 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (6.2s)
+  ✓  3 tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items (1.3s)
+
+
+  1) tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items ─
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.tiptap ul ul li')
+    Expected: "second"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.tiptap ul ul li') with timeout 5000ms
+      - waiting for locator('.tiptap ul ul li')
+
+
+      73 |   await open(page,'- first\n- second\n- third');
+      74 |   await page.locator('.tiptap li p').filter({hasText:'second'}).click();await page.keyboard.press('Tab');
+    > 75 |   await expect(page.locator('.tiptap ul ul li')).toHaveText('second');
+         |                                                  ^
+      76 |   await page.keyboard.press('Shift+Tab');await expect(page.locator('.tiptap ul ul')).toHaveCount(0);
+      77 |   await expect(page.locator('.tiptap li')).toHaveCount(3);
+      78 | });
+        at /workspace/tekaku/tests/markdown-code.spec.js:75:50
+
+    Error Context: ../../tmp/tekaku-0.13.0-list-tests/markdown-code-Tab-and-Shif-198b5-esting-without-losing-items-repeat1/error-context.md
+
+  1 failed
+    tests/markdown-code.spec.js:72:1 › Tab and Shift Tab change list nesting without losing items ──
+  2 passed (14.5s)

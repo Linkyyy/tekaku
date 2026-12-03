@@ -1,0 +1,3 @@
+390px: release details, Windows and Android links, checksum display and copy, and viewport passed
+768px: release details, Windows and Android links, checksum display and copy, and viewport passed
+1440px: release details, Windows and Android links, checksum display and copy, and viewport passed
